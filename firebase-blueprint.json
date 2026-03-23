@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user financial behavioral data and Plaid connection info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "streak": { "type": "integer" },
+        "lastChallengeDate": { "type": "string", "format": "date-time" },
+        "behavioralProfile": {
+          "type": "object",
+          "properties": {
+            "impulseSpending": { "type": "number" },
+            "savingsRate": { "type": "number" },
+            "debtAwareness": { "type": "number" }
+          }
+        },
+        "plaidAccessToken": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "B2B client organization data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "employeeCount": { "type": "integer" },
+        "subscriptionTier": { "type": "string", "enum": ["basic", "enterprise"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Daily behavioral challenges for users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["spending", "saving", "debt"] },
+        "points": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "category", "points", "completed"]
+    },
+    "ChallengeAttempt": {
+      "title": "Challenge Attempt",
+      "description": "Logs each completion or skip of a challenge.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "status": { "type": "string", "enum": ["completed", "skipped"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "challengeId", "status", "timestamp"]
+    },
+    "Treasury": {
+      "title": "Treasury",
+      "description": "Company treasury and burn rate data.",
+      "type": "object",
+      "properties": {
+        "cashReserves": { "type": "number" },
+        "btcReserves": { "type": "number" },
+        "btcPrice": { "type": "number" },
+        "monthlyBurn": { "type": "number" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ShelfRegistration": {
+      "title": "Shelf Registration",
+      "description": "Status of the company's equity raise.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["pending", "eligible", "active"] },
+        "raisedAmount": { "type": "number" },
+        "targetAmount": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profile data."
+    },
+    "/users/{uid}/challenges/{challengeId}": {
+      "schema": "Challenge",
+      "description": "User-specific challenges."
+    },
+    "/company/treasury": {
+      "schema": "Treasury",
+      "description": "Company-wide treasury data."
+    },
+    "/company/shelf": {
+      "schema": "ShelfRegistration",
+      "description": "Company-wide shelf registration status."
+    }
+  }
+}
