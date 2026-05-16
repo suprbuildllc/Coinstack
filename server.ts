@@ -2,9 +2,13 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { Configuration, PlaidApi, PlaidEnvironments, Products, CountryCode } from 'plaid';
+import { GoogleGenAI } from "@google/genai";
 import dotenv from 'dotenv';
 
 dotenv.config();
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY || '' });
 
 const PLAID_CLIENT_ID = process.env.PLAID_CLIENT_ID;
 const PLAID_SECRET = process.env.PLAID_SECRET;
@@ -80,6 +84,44 @@ async function startServer() {
       res.json(response.data);
     } catch (error: any) {
       console.error('Plaid Transactions Error:', error.response?.data || error.message);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/generate_challenges', async (req, res) => {
+    const { transactions } = req.body;
+
+    const prompt = `You are a financial behavioral psychologist. Analyze these user transactions: ${JSON.stringify((transactions || []).slice(0, 20))}.
+    Identify patterns of impulse spending, subscription fatigue, or missed savings opportunities.
+    Generate 3 highly personalized, actionable, and gamified daily challenges.
+
+    Return a JSON array of objects with these fields:
+    - id: a unique string
+    - title: short, catchy name
+    - description: clear, motivating instruction
+    - category: one of "spending", "saving", "debt"
+    - points: number between 50 and 250 based on difficulty
+
+    Focus on behavioral change, not just math.`;
+
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-1.5-flash",
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json",
+        },
+      });
+
+      let text = response.text;
+      if (!text) return res.status(500).json({ error: 'No response from Gemini' });
+
+      // Basic JSON cleanup if LLM includes markdown
+      text = text.replace(/```json\n?/, '').replace(/```/, '').trim();
+
+      res.json(JSON.parse(text));
+    } catch (error: any) {
+      console.error('Gemini Challenge Generation Error:', error);
       res.status(500).json({ error: error.message });
     }
   });

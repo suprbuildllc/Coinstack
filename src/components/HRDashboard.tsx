@@ -4,28 +4,22 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { HCROICalculator } from './HCROICalculator';
 import { SuccessMetrics } from './SuccessMetrics';
 import { motion, AnimatePresence } from 'motion/react';
+import { getHRStats, getAdoptionData, getProficiencyData, getQuarterlyReportData } from '../services/companyService';
 
 export const HRDashboard: React.FC = () => {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
+  const hrStats = getHRStats();
   const stats = [
-    { label: 'Adoption Rate', value: '68%', icon: Users, trend: '+12%' },
-    { label: 'Avg. HCROI', value: '3.2x', icon: TrendingUp, trend: '+0.4x' },
-    { label: 'Stress Reduction', value: '24%', icon: Activity, trend: '+5%' },
-    { label: 'Collective Savings', value: '$142k', icon: DollarSign, trend: '+$12k' },
+    { label: 'Adoption Rate', value: hrStats.adoptionRate, icon: Users, trend: hrStats.adoptionTrend },
+    { label: 'Avg. HCROI', value: hrStats.avgHCROI, icon: TrendingUp, trend: hrStats.hcroiTrend },
+    { label: 'Stress Reduction', value: hrStats.stressReduction, icon: Activity, trend: hrStats.stressTrend },
+    { label: 'Collective Savings', value: hrStats.collectiveSavings, icon: DollarSign, trend: hrStats.savingsTrend },
   ];
 
-  const adoptionData = [
-    { month: 'Jan', rate: 45 },
-    { month: 'Feb', rate: 52 },
-    { month: 'Mar', rate: 68 },
-  ];
-
-  const proficiencyData = [
-    { name: 'Novice', value: 35, color: '#94a3b8' },
-    { name: 'Competent', value: 45, color: '#10b981' },
-    { name: 'Expert', value: 20, color: '#059669' },
-  ];
+  const adoptionData = getAdoptionData();
+  const proficiencyData = getProficiencyData();
+  const reportData = getQuarterlyReportData();
 
   return (
     <div className="p-8 bg-zinc-50 min-h-screen">
@@ -147,7 +141,7 @@ export const HRDashboard: React.FC = () => {
                       <FileText className="w-6 h-6 text-zinc-900" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold">Q1 2026 Behavioral Report</h2>
+                      <h2 className="text-xl font-bold">{reportData.quarter} Behavioral Report</h2>
                       <p className="text-xs text-zinc-500">Aggregate Workforce Insights</p>
                     </div>
                   </div>
@@ -160,46 +154,30 @@ export const HRDashboard: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 bg-zinc-50 rounded-2xl">
                       <p className="text-[10px] font-bold text-zinc-400 uppercase mb-1">Top Behavioral Shift</p>
-                      <p className="text-sm font-bold text-zinc-900">Impulse Spending Reduction</p>
-                      <p className="text-xs text-emerald-600 font-medium mt-1">-18% across cohort</p>
+                      <p className="text-sm font-bold text-zinc-900">{reportData.topBehavioralShift}</p>
+                      <p className="text-xs text-emerald-600 font-medium mt-1">{reportData.shiftValue}</p>
                     </div>
                     <div className="p-4 bg-zinc-50 rounded-2xl">
                       <p className="text-[10px] font-bold text-zinc-400 uppercase mb-1">Time-to-Adoption</p>
-                      <p className="text-sm font-bold text-zinc-900">4.2 Days Avg.</p>
-                      <p className="text-xs text-emerald-600 font-medium mt-1">Faster than Q4</p>
+                      <p className="text-sm font-bold text-zinc-900">{reportData.timeToAdoption}</p>
+                      <p className="text-xs text-emerald-600 font-medium mt-1">{reportData.adoptionStatus}</p>
                     </div>
                   </div>
 
                   <div className="p-6 border border-zinc-100 rounded-2xl">
                     <h3 className="text-sm font-bold mb-4">Workforce Proficiency Distribution</h3>
                     <div className="space-y-4">
-                      <div>
-                        <div className="flex justify-between text-[10px] font-bold mb-1">
-                          <span>EXPERT (FINANCIAL MASTERY)</span>
-                          <span>20%</span>
+                      {reportData.proficiencyDistribution.map((level) => (
+                        <div key={level.label}>
+                          <div className="flex justify-between text-[10px] font-bold mb-1">
+                            <span>{level.label}</span>
+                            <span>{level.value}%</span>
+                          </div>
+                          <div className="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
+                            <div className={`${level.color} h-full`} style={{ width: `${level.value}%` }} />
+                          </div>
                         </div>
-                        <div className="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-emerald-600 h-full" style={{ width: '20%' }} />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-[10px] font-bold mb-1">
-                          <span>COMPETENT (BEHAVIORAL STABILITY)</span>
-                          <span>45%</span>
-                        </div>
-                        <div className="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-emerald-500 h-full" style={{ width: '45%' }} />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-[10px] font-bold mb-1">
-                          <span>NOVICE (AWARENESS BUILDING)</span>
-                          <span>35%</span>
-                        </div>
-                        <div className="w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
-                          <div className="bg-zinc-300 h-full" style={{ width: '35%' }} />
-                        </div>
-                      </div>
+                      ))}
                     </div>
                   </div>
                 </div>
